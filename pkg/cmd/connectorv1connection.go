@@ -210,7 +210,7 @@ var connectorsV1ConnectionsCreateFolder = cli.Command{
 
 var connectorsV1ConnectionsCreateMicrosoftAdminApproval = cli.Command{
 	Name:    "create-microsoft-admin-approval",
-	Usage:   "Create a seven-day, replaceable IT approval link for a pending Microsoft\nconnection. Approval does not connect an account. Only delegated document read\nscopes are requested.",
+	Usage:   "Create a seven-day, replaceable IT approval link for a pending Microsoft or\nOutlook connection. Approval does not connect an account. Only the connector's\ndelegated read scopes are requested.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
