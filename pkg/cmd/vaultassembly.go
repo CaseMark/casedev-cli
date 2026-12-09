@@ -61,6 +61,11 @@ var vaultAssembliesCreate = requestflag.WithInnerFlags(cli.Command{
 			BodyPath: "linearize",
 		},
 		&requestflag.Flag[string]{
+			Name:     "orientation",
+			Usage:    `With pageSize "letter", put landscape pages on a portrait sheet too, turned a quarter turn counter-clockwise at full size so their text reads bottom to top`,
+			BodyPath: "orientation",
+		},
+		&requestflag.Flag[string]{
 			Name:     "page-size",
 			Usage:    "Put every page upright on a US Letter sheet: a page whose text reads sideways or upside down is turned so it reads left to right, then portrait pages go on a portrait sheet and landscape pages on a landscape sheet, other sizes scaled to fit",
 			BodyPath: "pageSize",
