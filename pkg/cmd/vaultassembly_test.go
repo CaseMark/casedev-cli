@@ -23,6 +23,7 @@ func TestVaultAssembliesCreate(t *testing.T) {
 			"--client-reference", "clientReference",
 			"--compression", "{bitonal: true, cleanScans: true, encoding: jpeg2000, maxDpi: 72, quality: high}",
 			"--linearize=true",
+			"--orientation", "portrait",
 			"--page-size", "letter",
 		)
 	})
@@ -62,6 +63,7 @@ func TestVaultAssembliesCreate(t *testing.T) {
 			"--compression.max-dpi", "72",
 			"--compression.quality", "high",
 			"--linearize=true",
+			"--orientation", "portrait",
 			"--page-size", "letter",
 		)
 	})
@@ -118,6 +120,7 @@ func TestVaultAssembliesCreate(t *testing.T) {
 			"  maxDpi: 72\n" +
 			"  quality: high\n" +
 			"linearize: true\n" +
+			"orientation: portrait\n" +
 			"pageSize: letter\n")
 		mocktest.TestRunMockTestWithPipeAndFlags(
 			t, pipeData,
