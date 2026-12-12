@@ -278,7 +278,7 @@ var vaultObjectsCreatePresignedURL = cli.Command{
 
 var vaultObjectsDownload = cli.Command{
 	Name:    "download",
-	Usage:   "Downloads a file from a vault by redirecting to a short-lived presigned S3 URL.\nUseful for retrieving contracts, depositions, case files, and other legal\ndocuments stored in your vault. With format=pdf, a spreadsheet downloads as its\nPDF version (see POST /vault/{id}/objects/{objectId}/pdf); a PDF downloads as\nusual.",
+	Usage:   "Downloads a file from a vault by redirecting to a short-lived presigned S3 URL.\nUseful for retrieving contracts, depositions, case files, and other legal\ndocuments stored in your vault. With format=pdf, a spreadsheet or presentation\ndownloads as its PDF version (see POST /vault/{id}/objects/{objectId}/pdf); a\nPDF downloads as usual.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
@@ -579,7 +579,7 @@ var vaultObjectsOrganize = requestflag.WithInnerFlags(cli.Command{
 
 var vaultObjectsToPdf = cli.Command{
 	Name:    "to-pdf",
-	Usage:   "Starts making the PDF version of a spreadsheet object (.xlsx, .xlsm, .xlsb,\n.xls, .ods, .numbers, .csv, .tsv). Spreadsheets get one automatically when they\nare ingested; call this for objects stored without ingestion, or with force=true\nto make it again. Each visible sheet prints on landscape Letter at 100% scale,\ndown the rows and then across the columns, with no repeated header rows; hidden\nsheets, rows and columns are left out and listed. The PDF is a copy: the object,\nits text and its search index are unchanged. Completion is reported through\nvault.object.pdf.completed or vault.object.pdf.failed; download it with GET\n/vault/{id}/objects/{objectId}/download?format=pdf.",
+	Usage:   "Starts making the PDF version of a spreadsheet (.xlsx, .xlsm, .xlsb, .xls, .ods,\n.numbers, .csv, .tsv) or presentation (.pptx, .pptm, .ppt, .odp) object. These\nfiles get one automatically when they are ingested; call this for objects stored\nwithout ingestion, or with force=true to make it again. Each visible sheet\nprints on landscape Letter at 100% scale, down the rows and then across the\ncolumns, with no repeated header rows; hidden sheets, rows and columns are left\nout and listed. A presentation prints one page per visible slide at the slide's\nown size, without speaker notes; hidden slides are left out, and `sheets` is\nempty. The PDF is a copy: the object, its text and its search index are\nunchanged. Completion is reported through vault.object.pdf.completed or\nvault.object.pdf.failed; download it with GET\n/vault/{id}/objects/{objectId}/download?format=pdf.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
