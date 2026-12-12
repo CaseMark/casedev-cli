@@ -133,6 +133,19 @@ func TestConnectorsV1ConnectionsCreateMicrosoftAdminApproval(t *testing.T) {
 			"--api-key", "string",
 			"connectors:v1:connections", "create-microsoft-admin-approval",
 			"--id", "id",
+			"--tenant", "tenant",
+			"--x-case-connector-subject", "x-case-connector-subject",
+		)
+	})
+
+	t.Run("piping data", func(t *testing.T) {
+		// Test piping YAML data over stdin
+		pipeData := []byte("tenant: tenant")
+		mocktest.TestRunMockTestWithPipeAndFlags(
+			t, pipeData,
+			"--api-key", "string",
+			"connectors:v1:connections", "create-microsoft-admin-approval",
+			"--id", "id",
 			"--x-case-connector-subject", "x-case-connector-subject",
 		)
 	})

@@ -45,8 +45,8 @@ func TestOcrV1Process(t *testing.T) {
 			"--document-id", "contract-2024-001",
 			"--engine", "doctr",
 			"--features", "{embed: {}, forms: {foo: bar}, tables: {format: csv}}",
-			"--result-bucket", "my-ocr-results",
-			"--result-prefix", "ocr/2024/",
+			"--result-bucket", "result_bucket",
+			"--result-prefix", "result_prefix",
 		)
 	})
 
@@ -66,8 +66,8 @@ func TestOcrV1Process(t *testing.T) {
 			"--features.embed", "{}",
 			"--features.forms", "{foo: bar}",
 			"--features.tables", "{format: csv}",
-			"--result-bucket", "my-ocr-results",
-			"--result-prefix", "ocr/2024/",
+			"--result-bucket", "result_bucket",
+			"--result-prefix", "result_prefix",
 		)
 	})
 
@@ -84,8 +84,8 @@ func TestOcrV1Process(t *testing.T) {
 			"    foo: bar\n" +
 			"  tables:\n" +
 			"    format: csv\n" +
-			"result_bucket: my-ocr-results\n" +
-			"result_prefix: ocr/2024/\n")
+			"result_bucket: result_bucket\n" +
+			"result_prefix: result_prefix\n")
 		mocktest.TestRunMockTestWithPipeAndFlags(
 			t, pipeData,
 			"--api-key", "string",

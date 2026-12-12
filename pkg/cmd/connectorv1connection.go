@@ -210,13 +210,18 @@ var connectorsV1ConnectionsCreateFolder = cli.Command{
 
 var connectorsV1ConnectionsCreateMicrosoftAdminApproval = cli.Command{
 	Name:    "create-microsoft-admin-approval",
-	Usage:   "Create a seven-day, replaceable IT approval link for a pending Microsoft\nconnection. Approval does not connect an account. Only delegated document read\nscopes are requested.",
+	Usage:   "Create a seven-day, replaceable IT approval link for a pending Microsoft or\nOutlook connection. Approval does not connect an account. Only the connector's\ndelegated read scopes are requested. Pass the member's Microsoft organization as\n`tenant` so only that organization's administrators can approve; without it, an\nadministrator of any organization can approve for their own.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
 			Name:      "id",
 			Required:  true,
 			PathParam: "id",
+		},
+		&requestflag.Flag[string]{
+			Name:     "tenant",
+			Usage:    "Microsoft organization to approve: its verified domain (for example, the domain of the member's work email) or tenant ID.",
+			BodyPath: "tenant",
 		},
 		&requestflag.Flag[string]{
 			Name:       "x-case-connector-subject",
@@ -634,7 +639,7 @@ func handleConnectorsV1ConnectionsCreateMicrosoftAdminApproval(ctx context.Conte
 		cmd,
 		apiquery.NestedQueryFormatBrackets,
 		apiquery.ArrayQueryFormatComma,
-		EmptyBody,
+		ApplicationJSON,
 		false,
 	)
 	if err != nil {
