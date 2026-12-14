@@ -92,7 +92,7 @@ var translateV1Translate = cli.Command{
 
 var translateV1TranslateDocument = cli.Command{
 	Name:    "translate-document",
-	Usage:   "Translate one TXT, DOCX, or searchable PDF document. DOCX and PDF translations\npreserve the source document format and retain as much layout and formatting as\npossible.",
+	Usage:   "Translate one TXT, DOCX, or searchable PDF document. DOCX and PDF translations\nuse Google and retain as much layout and formatting as possible. For\nasynchronous Interpres PDF translation, use Vault object translation (POST\n/vault/{id}/objects/{objectId}/translate).",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
