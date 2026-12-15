@@ -325,12 +325,12 @@ func TestRequestParams(t *testing.T) {
 func TestFlagSet(t *testing.T) {
 	t.Parallel()
 
-	strFlag := &Flag[string]{
+	strFlagTemplate := Flag[string]{
 		Name:    "string-flag",
 		Default: "default-string",
 	}
 
-	superstitiousIntFlag := &Flag[int64]{
+	intFlagTemplate := Flag[int64]{
 		Name:    "int-flag",
 		Default: 42,
 		Validator: func(val int64) error {
@@ -350,6 +350,7 @@ func TestFlagSet(t *testing.T) {
 	t.Run("PreParse initialization", func(t *testing.T) {
 		t.Parallel()
 
+		strFlag := strFlagTemplate
 		assert.NoError(t, strFlag.PreParse())
 		assert.True(t, strFlag.applied)
 		assert.Equal(t, "default-string", strFlag.Get())
@@ -358,6 +359,7 @@ func TestFlagSet(t *testing.T) {
 	t.Run("Set string flag", func(t *testing.T) {
 		t.Parallel()
 
+		strFlag := strFlagTemplate
 		assert.NoError(t, strFlag.Set("string-flag", "new-value"))
 		assert.Equal(t, "new-value", strFlag.Get())
 		assert.True(t, strFlag.IsSet())
@@ -366,6 +368,7 @@ func TestFlagSet(t *testing.T) {
 	t.Run("Set int flag with valid value", func(t *testing.T) {
 		t.Parallel()
 
+		superstitiousIntFlag := intFlagTemplate
 		assert.NoError(t, superstitiousIntFlag.Set("int-flag", "100"))
 		assert.Equal(t, int64(100), superstitiousIntFlag.Get())
 		assert.True(t, superstitiousIntFlag.IsSet())
@@ -374,12 +377,14 @@ func TestFlagSet(t *testing.T) {
 	t.Run("Set int flag with invalid value", func(t *testing.T) {
 		t.Parallel()
 
+		superstitiousIntFlag := intFlagTemplate
 		assert.Error(t, superstitiousIntFlag.Set("int-flag", "not-an-int"))
 	})
 
 	t.Run("Set int flag with validator failing", func(t *testing.T) {
 		t.Parallel()
 
+		superstitiousIntFlag := intFlagTemplate
 		assert.Error(t, superstitiousIntFlag.Set("int-flag", "13"))
 	})
 
