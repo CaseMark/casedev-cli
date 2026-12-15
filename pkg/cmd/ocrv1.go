@@ -95,12 +95,12 @@ var ocrV1Process = requestflag.WithInnerFlags(cli.Command{
 		},
 		&requestflag.Flag[string]{
 			Name:     "result-bucket",
-			Usage:    "S3 bucket to store results",
+			Usage:    "No longer supported. Results are stored by Case.dev and fetched with the download endpoints; requests that set this field are rejected with 400.",
 			BodyPath: "result_bucket",
 		},
 		&requestflag.Flag[string]{
 			Name:     "result-prefix",
-			Usage:    "S3 key prefix for results",
+			Usage:    "No longer supported. Results are stored by Case.dev and fetched with the download endpoints; requests that set this field are rejected with 400.",
 			BodyPath: "result_prefix",
 		},
 	},

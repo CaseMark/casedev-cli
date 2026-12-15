@@ -16,6 +16,7 @@ func TestConnectorsV1ConnectionsCreate(t *testing.T) {
 			"connectors:v1:connections", "create",
 			"--provider", "box",
 			"--return-url", "return_url",
+			"--expected-account-email", "dev@stainless.com",
 			"--scope-tier", "box.readwrite",
 			"--x-case-connector-subject", "x-case-connector-subject",
 		)
@@ -26,6 +27,7 @@ func TestConnectorsV1ConnectionsCreate(t *testing.T) {
 		pipeData := []byte("" +
 			"provider: box\n" +
 			"return_url: return_url\n" +
+			"expected_account_email: dev@stainless.com\n" +
 			"scope_tier: box.readwrite\n")
 		mocktest.TestRunMockTestWithPipeAndFlags(
 			t, pipeData,
@@ -130,6 +132,19 @@ func TestConnectorsV1ConnectionsCreateMicrosoftAdminApproval(t *testing.T) {
 	t.Run("regular flags", func(t *testing.T) {
 		mocktest.TestRunMockTestWithFlags(
 			t,
+			"--api-key", "string",
+			"connectors:v1:connections", "create-microsoft-admin-approval",
+			"--id", "id",
+			"--tenant", "tenant",
+			"--x-case-connector-subject", "x-case-connector-subject",
+		)
+	})
+
+	t.Run("piping data", func(t *testing.T) {
+		// Test piping YAML data over stdin
+		pipeData := []byte("tenant: tenant")
+		mocktest.TestRunMockTestWithPipeAndFlags(
+			t, pipeData,
 			"--api-key", "string",
 			"connectors:v1:connections", "create-microsoft-admin-approval",
 			"--id", "id",

@@ -32,6 +32,11 @@ var connectorsV1ConnectionsCreate = cli.Command{
 			BodyPath: "return_url",
 		},
 		&requestflag.Flag[string]{
+			Name:     "expected-account-email",
+			Usage:    "Verified member email asserted by the authenticated server, never browser input. Required for subject-scoped communications. For imports, supply only when the provider returns a matching email; otherwise confirm the connected account before importing.",
+			BodyPath: "expected_account_email",
+		},
+		&requestflag.Flag[string]{
 			Name:     "scope-tier",
 			Usage:    "Provider-specific OAuth permission tier. Omit to use the provider's default. Use microsoft.account.read to let Microsoft choose a personal or work/school account. Existing explicit microsoft.read and microsoft.personal.read tiers remain supported. Microsoft write tiers require the separate write switch and explicit authorization for bounded exports and paired sync.",
 			BodyPath: "scope_tier",
@@ -210,13 +215,18 @@ var connectorsV1ConnectionsCreateFolder = cli.Command{
 
 var connectorsV1ConnectionsCreateMicrosoftAdminApproval = cli.Command{
 	Name:    "create-microsoft-admin-approval",
-	Usage:   "Create a seven-day, replaceable IT approval link for a pending Microsoft\nconnection. Approval does not connect an account. Only delegated document read\nscopes are requested.",
+	Usage:   "Create a seven-day, replaceable IT approval link for a pending Microsoft or\nOutlook connection. Approval does not connect an account. Only the connector's\ndelegated read scopes are requested. Pass the member's Microsoft organization as\n`tenant` so only that organization's administrators can approve; without it, an\nadministrator of any organization can approve for their own.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
 			Name:      "id",
 			Required:  true,
 			PathParam: "id",
+		},
+		&requestflag.Flag[string]{
+			Name:     "tenant",
+			Usage:    "Microsoft organization to approve: its verified domain (for example, the domain of the member's work email) or tenant ID.",
+			BodyPath: "tenant",
 		},
 		&requestflag.Flag[string]{
 			Name:       "x-case-connector-subject",
@@ -634,7 +644,7 @@ func handleConnectorsV1ConnectionsCreateMicrosoftAdminApproval(ctx context.Conte
 		cmd,
 		apiquery.NestedQueryFormatBrackets,
 		apiquery.ArrayQueryFormatComma,
-		EmptyBody,
+		ApplicationJSON,
 		false,
 	)
 	if err != nil {
