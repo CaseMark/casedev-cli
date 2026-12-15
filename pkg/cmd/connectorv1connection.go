@@ -32,6 +32,11 @@ var connectorsV1ConnectionsCreate = cli.Command{
 			BodyPath: "return_url",
 		},
 		&requestflag.Flag[string]{
+			Name:     "expected-account-email",
+			Usage:    "Verified member email asserted by the authenticated server, never browser input. Required for subject-scoped communications. For imports, supply only when the provider returns a matching email; otherwise confirm the connected account before importing.",
+			BodyPath: "expected_account_email",
+		},
+		&requestflag.Flag[string]{
 			Name:     "scope-tier",
 			Usage:    "Provider-specific OAuth permission tier. Omit to use the provider's default. Use microsoft.account.read to let Microsoft choose a personal or work/school account. Existing explicit microsoft.read and microsoft.personal.read tiers remain supported. Microsoft write tiers require the separate write switch and explicit authorization for bounded exports and paired sync.",
 			BodyPath: "scope_tier",

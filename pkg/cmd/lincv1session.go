@@ -46,6 +46,12 @@ var lincV1SessionsCreate = requestflag.WithInnerFlags(cli.Command{
 			Usage:    "When true, inject all active org document templates into the using-document-templates skill.",
 			BodyPath: "includeDocumentTemplates",
 		},
+		&requestflag.Flag[bool]{
+			Name:     "index-enabled",
+			Usage:    "Opt-in flag enabling asynchronous conversation chunking and hybrid RAG indexing after each agent turn completes.",
+			Default:  false,
+			BodyPath: "indexEnabled",
+		},
 		&requestflag.Flag[*string]{
 			Name:     "model",
 			BodyPath: "model",
@@ -54,6 +60,11 @@ var lincV1SessionsCreate = requestflag.WithInnerFlags(cli.Command{
 			Name:     "model-fallback",
 			Usage:    "Optional ordered availability fallbacks for this session. Requires an explicit model. An empty array disables fallbacks; omission preserves existing runtime behavior. Linc switches within the same session, preserving context.",
 			BodyPath: "modelFallbacks",
+		},
+		&requestflag.Flag[*string]{
+			Name:     "owner-key",
+			Usage:    "Optional caller-defined opaque owner identifier used to scope cross-session hybrid RAG search.",
+			BodyPath: "ownerKey",
 		},
 		&requestflag.Flag[string]{
 			Name:     "runtime-retention",
@@ -85,6 +96,11 @@ var lincV1SessionsCreate = requestflag.WithInnerFlags(cli.Command{
 			Name:     "skill-slug",
 			Usage:    "Skills API slugs to install into the runtime sandbox before the native session starts.",
 			BodyPath: "skillSlugs",
+		},
+		&requestflag.Flag[map[string]any]{
+			Name:     "tags",
+			Usage:    "Optional flat string key-value tags stored on indexed session chunks for caller filtering.",
+			BodyPath: "tags",
 		},
 		&requestflag.Flag[string]{
 			Name:     "title",
@@ -186,6 +202,70 @@ var lincV1SessionsCancel = cli.Command{
 	HideHelpCommand: true,
 }
 
+var lincV1SessionsDeleteIndex = cli.Command{
+	Name:    "delete-index",
+	Usage:   "Removes all indexed conversation chunks for an owned Linc session and resets its\nindexing watermark.",
+	Suggest: true,
+	Flags: []cli.Flag{
+		&requestflag.Flag[string]{
+			Name:      "id",
+			Required:  true,
+			PathParam: "id",
+		},
+	},
+	Action:          handleLincV1SessionsDeleteIndex,
+	HideHelpCommand: true,
+}
+
+var lincV1SessionsDeleteOwnerIndex = cli.Command{
+	Name:    "delete-owner-index",
+	Usage:   "Removes all indexed conversation chunks belonging to the caller organization and\nownerKey. Intended for user deletion and privacy compliance.",
+	Suggest: true,
+	Flags: []cli.Flag{
+		&requestflag.Flag[string]{
+			Name:      "owner-key",
+			Usage:     "Opaque ownerKey whose indexed chunks should be purged.",
+			Required:  true,
+			QueryPath: "ownerKey",
+		},
+	},
+	Action:          handleLincV1SessionsDeleteOwnerIndex,
+	HideHelpCommand: true,
+}
+
+var lincV1SessionsIndex = cli.Command{
+	Name:    "index",
+	Usage:   "Enqueues (or runs synchronously when sync=true) incremental conversation\nchunking and embedding for an owned Linc session.",
+	Suggest: true,
+	Flags: []cli.Flag{
+		&requestflag.Flag[string]{
+			Name:      "id",
+			Required:  true,
+			PathParam: "id",
+		},
+		&requestflag.Flag[bool]{
+			Name:     "force-reindex",
+			Default:  false,
+			BodyPath: "forceReindex",
+		},
+		&requestflag.Flag[*string]{
+			Name:     "owner-key",
+			BodyPath: "ownerKey",
+		},
+		&requestflag.Flag[bool]{
+			Name:     "sync",
+			Default:  false,
+			BodyPath: "sync",
+		},
+		&requestflag.Flag[map[string]any]{
+			Name:     "tags",
+			BodyPath: "tags",
+		},
+	},
+	Action:          handleLincV1SessionsIndex,
+	HideHelpCommand: true,
+}
+
 var lincV1SessionsIngestEvents = requestflag.WithInnerFlags(cli.Command{
 	Name:    "ingest-events",
 	Usage:   "Runtime ingest endpoint for sandbox runtimes. Frames are persisted for replay;\nterminal frames emit the durable Linc session ended webhook.",
@@ -260,6 +340,32 @@ var lincV1SessionsReplaceScope = requestflag.WithInnerFlags(cli.Command{
 		},
 	},
 })
+
+var lincV1SessionsRetrieveChunks = cli.Command{
+	Name:    "retrieve-chunks",
+	Usage:   "Returns full indexed conversation chunks by 0-based chunk index (maximum 10\nchunks per call) to expand surrounding context around a session search hit.",
+	Suggest: true,
+	Flags: []cli.Flag{
+		&requestflag.Flag[string]{
+			Name:      "id",
+			Required:  true,
+			PathParam: "id",
+		},
+		&requestflag.Flag[int64]{
+			Name:      "end",
+			Usage:     "0-based ending chunk index (inclusive). Defaults to start. Maximum window is 10 chunks.",
+			QueryPath: "end",
+		},
+		&requestflag.Flag[int64]{
+			Name:      "start",
+			Usage:     "0-based starting chunk index (inclusive).",
+			Default:   0,
+			QueryPath: "start",
+		},
+	},
+	Action:          handleLincV1SessionsRetrieveChunks,
+	HideHelpCommand: true,
+}
 
 var lincV1SessionsRetrieveEvents = cli.Command{
 	Name:    "retrieve-events",
@@ -349,6 +455,68 @@ var lincV1SessionsRetrieveState = cli.Command{
 		},
 	},
 	Action:          handleLincV1SessionsRetrieveState,
+	HideHelpCommand: true,
+}
+
+var lincV1SessionsSearch = cli.Command{
+	Name:    "search",
+	Usage:   "Search across indexed Linc conversation chunks using parallel semantic vector\nsearch (casemark/embed-v2) and full-text lexical search (english + normalized\nsimple tokens for hard numbers, phone numbers, dates, and codes), fused via\nReciprocal Rank Fusion.",
+	Suggest: true,
+	Flags: []cli.Flag{
+		&requestflag.Flag[string]{
+			Name:     "query",
+			Usage:    "Search query (concepts, ideas, decisions, or hard numbers).",
+			Required: true,
+			BodyPath: "query",
+		},
+		&requestflag.Flag[[]string]{
+			Name:     "exclude-session-id",
+			Usage:    "Optional Linc session IDs to exclude (for example, the active session).",
+			BodyPath: "excludeSessionIds",
+		},
+		&requestflag.Flag[int64]{
+			Name:     "max-chunks-per-session",
+			Default:  3,
+			BodyPath: "maxChunksPerSession",
+		},
+		&requestflag.Flag[string]{
+			Name:     "method",
+			Usage:    `Allowed values: "hybrid", "vector", "lexical".`,
+			Default:  "hybrid",
+			BodyPath: "method",
+		},
+		&requestflag.Flag[string]{
+			Name:     "owner-key",
+			Usage:    "Optional opaque owner scope set at session creation.",
+			BodyPath: "ownerKey",
+		},
+		&requestflag.Flag[[]string]{
+			Name:     "session-id",
+			Usage:    "Optional allowlist of Linc session IDs to search.",
+			BodyPath: "sessionIds",
+		},
+		&requestflag.Flag[any]{
+			Name:     "since",
+			Usage:    "Optional inclusive lower bound on chunk message timestamp (ISO-8601).",
+			BodyPath: "since",
+		},
+		&requestflag.Flag[map[string]any]{
+			Name:     "tags",
+			Usage:    "Optional flat key-value tag filter (JSONB containment).",
+			BodyPath: "tags",
+		},
+		&requestflag.Flag[int64]{
+			Name:     "top-k",
+			Default:  10,
+			BodyPath: "topK",
+		},
+		&requestflag.Flag[any]{
+			Name:     "until",
+			Usage:    "Optional inclusive upper bound on chunk message timestamp (ISO-8601).",
+			BodyPath: "until",
+		},
+	},
+	Action:          handleLincV1SessionsSearch,
 	HideHelpCommand: true,
 }
 
@@ -466,6 +634,87 @@ func handleLincV1SessionsCancel(ctx context.Context, cmd *cli.Command) error {
 	)
 }
 
+func handleLincV1SessionsDeleteIndex(ctx context.Context, cmd *cli.Command) error {
+	client := githubcomcasemarkcasedevgo.NewClient(getDefaultRequestOptions(cmd)...)
+	unusedArgs := cmd.Args().Slice()
+	if !cmd.IsSet("id") && len(unusedArgs) > 0 {
+		cmd.Set("id", unusedArgs[0])
+		unusedArgs = unusedArgs[1:]
+	}
+	if len(unusedArgs) > 0 {
+		return fmt.Errorf("Unexpected extra arguments: %v", unusedArgs)
+	}
+
+	options, err := flagOptions(
+		cmd,
+		apiquery.NestedQueryFormatBrackets,
+		apiquery.ArrayQueryFormatComma,
+		EmptyBody,
+		false,
+	)
+	if err != nil {
+		return err
+	}
+
+	return client.Linc.V1.Sessions.DeleteIndex(ctx, cmd.Value("id").(string), options...)
+}
+
+func handleLincV1SessionsDeleteOwnerIndex(ctx context.Context, cmd *cli.Command) error {
+	client := githubcomcasemarkcasedevgo.NewClient(getDefaultRequestOptions(cmd)...)
+	unusedArgs := cmd.Args().Slice()
+
+	if len(unusedArgs) > 0 {
+		return fmt.Errorf("Unexpected extra arguments: %v", unusedArgs)
+	}
+
+	options, err := flagOptions(
+		cmd,
+		apiquery.NestedQueryFormatBrackets,
+		apiquery.ArrayQueryFormatComma,
+		EmptyBody,
+		false,
+	)
+	if err != nil {
+		return err
+	}
+
+	params := githubcomcasemarkcasedevgo.LincV1SessionDeleteOwnerIndexParams{}
+
+	return client.Linc.V1.Sessions.DeleteOwnerIndex(ctx, params, options...)
+}
+
+func handleLincV1SessionsIndex(ctx context.Context, cmd *cli.Command) error {
+	client := githubcomcasemarkcasedevgo.NewClient(getDefaultRequestOptions(cmd)...)
+	unusedArgs := cmd.Args().Slice()
+	if !cmd.IsSet("id") && len(unusedArgs) > 0 {
+		cmd.Set("id", unusedArgs[0])
+		unusedArgs = unusedArgs[1:]
+	}
+	if len(unusedArgs) > 0 {
+		return fmt.Errorf("Unexpected extra arguments: %v", unusedArgs)
+	}
+
+	options, err := flagOptions(
+		cmd,
+		apiquery.NestedQueryFormatBrackets,
+		apiquery.ArrayQueryFormatComma,
+		ApplicationJSON,
+		false,
+	)
+	if err != nil {
+		return err
+	}
+
+	params := githubcomcasemarkcasedevgo.LincV1SessionIndexParams{}
+
+	return client.Linc.V1.Sessions.Index(
+		ctx,
+		cmd.Value("id").(string),
+		params,
+		options...,
+	)
+}
+
 func handleLincV1SessionsIngestEvents(ctx context.Context, cmd *cli.Command) error {
 	client := githubcomcasemarkcasedevgo.NewClient(getDefaultRequestOptions(cmd)...)
 	unusedArgs := cmd.Args().Slice()
@@ -523,6 +772,38 @@ func handleLincV1SessionsReplaceScope(ctx context.Context, cmd *cli.Command) err
 	params := githubcomcasemarkcasedevgo.LincV1SessionReplaceScopeParams{}
 
 	return client.Linc.V1.Sessions.ReplaceScope(
+		ctx,
+		cmd.Value("id").(string),
+		params,
+		options...,
+	)
+}
+
+func handleLincV1SessionsRetrieveChunks(ctx context.Context, cmd *cli.Command) error {
+	client := githubcomcasemarkcasedevgo.NewClient(getDefaultRequestOptions(cmd)...)
+	unusedArgs := cmd.Args().Slice()
+	if !cmd.IsSet("id") && len(unusedArgs) > 0 {
+		cmd.Set("id", unusedArgs[0])
+		unusedArgs = unusedArgs[1:]
+	}
+	if len(unusedArgs) > 0 {
+		return fmt.Errorf("Unexpected extra arguments: %v", unusedArgs)
+	}
+
+	options, err := flagOptions(
+		cmd,
+		apiquery.NestedQueryFormatBrackets,
+		apiquery.ArrayQueryFormatComma,
+		EmptyBody,
+		false,
+	)
+	if err != nil {
+		return err
+	}
+
+	params := githubcomcasemarkcasedevgo.LincV1SessionGetChunksParams{}
+
+	return client.Linc.V1.Sessions.GetChunks(
 		ctx,
 		cmd.Value("id").(string),
 		params,
@@ -617,6 +898,30 @@ func handleLincV1SessionsRetrieveState(ctx context.Context, cmd *cli.Command) er
 	}
 
 	return client.Linc.V1.Sessions.GetState(ctx, cmd.Value("id").(string), options...)
+}
+
+func handleLincV1SessionsSearch(ctx context.Context, cmd *cli.Command) error {
+	client := githubcomcasemarkcasedevgo.NewClient(getDefaultRequestOptions(cmd)...)
+	unusedArgs := cmd.Args().Slice()
+
+	if len(unusedArgs) > 0 {
+		return fmt.Errorf("Unexpected extra arguments: %v", unusedArgs)
+	}
+
+	options, err := flagOptions(
+		cmd,
+		apiquery.NestedQueryFormatBrackets,
+		apiquery.ArrayQueryFormatComma,
+		ApplicationJSON,
+		false,
+	)
+	if err != nil {
+		return err
+	}
+
+	params := githubcomcasemarkcasedevgo.LincV1SessionSearchParams{}
+
+	return client.Linc.V1.Sessions.Search(ctx, params, options...)
 }
 
 func handleLincV1SessionsSendRpc(ctx context.Context, cmd *cli.Command) error {

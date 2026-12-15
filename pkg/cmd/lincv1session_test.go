@@ -21,14 +21,17 @@ func TestLincV1SessionsCreate(t *testing.T) {
 			"--extension", "[{content: content, path: path}]",
 			"--idle-timeout-ms", "0",
 			"--include-document-templates=true",
+			"--index-enabled=true",
 			"--model", "model",
 			"--model-fallback", "string",
+			"--owner-key", "ownerKey",
 			"--runtime-retention", "indefinite",
 			"--runtime-retention-days", "1",
 			"--scoped-api-key", "scopedApiKey",
 			"--service-tier", "default",
 			"--skills-delivery", "local",
 			"--skill-slug", "[string]",
+			"--tags", "{foo: string}",
 			"--title", "title",
 			"--vault-id", "[string]",
 			"--vault-scope", "[{objectIds: [string], vaultId: vaultId}]",
@@ -54,14 +57,17 @@ func TestLincV1SessionsCreate(t *testing.T) {
 			"--extension.path", "path",
 			"--idle-timeout-ms", "0",
 			"--include-document-templates=true",
+			"--index-enabled=true",
 			"--model", "model",
 			"--model-fallback", "string",
+			"--owner-key", "ownerKey",
 			"--runtime-retention", "indefinite",
 			"--runtime-retention-days", "1",
 			"--scoped-api-key", "scopedApiKey",
 			"--service-tier", "default",
 			"--skills-delivery", "local",
 			"--skill-slug", "[string]",
+			"--tags", "{foo: string}",
 			"--title", "title",
 			"--vault-id", "[string]",
 			"--vault-scope.object-ids", "[string]",
@@ -84,9 +90,11 @@ func TestLincV1SessionsCreate(t *testing.T) {
 			"    path: path\n" +
 			"idleTimeoutMs: 0\n" +
 			"includeDocumentTemplates: true\n" +
+			"indexEnabled: true\n" +
 			"model: model\n" +
 			"modelFallbacks:\n" +
 			"  - string\n" +
+			"ownerKey: ownerKey\n" +
 			"runtimeRetention: indefinite\n" +
 			"runtimeRetentionDays: 1\n" +
 			"scopedApiKey: scopedApiKey\n" +
@@ -94,6 +102,8 @@ func TestLincV1SessionsCreate(t *testing.T) {
 			"skillsDelivery: local\n" +
 			"skillSlugs:\n" +
 			"  - string\n" +
+			"tags:\n" +
+			"  foo: string\n" +
 			"title: title\n" +
 			"vaultIds:\n" +
 			"  - string\n" +
@@ -142,6 +152,59 @@ func TestLincV1SessionsCancel(t *testing.T) {
 			t, pipeData,
 			"--api-key", "string",
 			"linc:v1:sessions", "cancel",
+			"--id", "id",
+		)
+	})
+}
+
+func TestLincV1SessionsDeleteIndex(t *testing.T) {
+	t.Run("regular flags", func(t *testing.T) {
+		mocktest.TestRunMockTestWithFlags(
+			t,
+			"--api-key", "string",
+			"linc:v1:sessions", "delete-index",
+			"--id", "id",
+		)
+	})
+}
+
+func TestLincV1SessionsDeleteOwnerIndex(t *testing.T) {
+	t.Run("regular flags", func(t *testing.T) {
+		mocktest.TestRunMockTestWithFlags(
+			t,
+			"--api-key", "string",
+			"linc:v1:sessions", "delete-owner-index",
+			"--owner-key", "ownerKey",
+		)
+	})
+}
+
+func TestLincV1SessionsIndex(t *testing.T) {
+	t.Run("regular flags", func(t *testing.T) {
+		mocktest.TestRunMockTestWithFlags(
+			t,
+			"--api-key", "string",
+			"linc:v1:sessions", "index",
+			"--id", "id",
+			"--force-reindex=true",
+			"--owner-key", "ownerKey",
+			"--sync=true",
+			"--tags", "{foo: string}",
+		)
+	})
+
+	t.Run("piping data", func(t *testing.T) {
+		// Test piping YAML data over stdin
+		pipeData := []byte("" +
+			"forceReindex: true\n" +
+			"ownerKey: ownerKey\n" +
+			"sync: true\n" +
+			"tags:\n" +
+			"  foo: string\n")
+		mocktest.TestRunMockTestWithPipeAndFlags(
+			t, pipeData,
+			"--api-key", "string",
+			"linc:v1:sessions", "index",
 			"--id", "id",
 		)
 	})
@@ -237,6 +300,19 @@ func TestLincV1SessionsReplaceScope(t *testing.T) {
 	})
 }
 
+func TestLincV1SessionsRetrieveChunks(t *testing.T) {
+	t.Run("regular flags", func(t *testing.T) {
+		mocktest.TestRunMockTestWithFlags(
+			t,
+			"--api-key", "string",
+			"linc:v1:sessions", "retrieve-chunks",
+			"--id", "id",
+			"--end", "0",
+			"--start", "0",
+		)
+	})
+}
+
 func TestLincV1SessionsRetrieveEvents(t *testing.T) {
 	t.Run("regular flags", func(t *testing.T) {
 		mocktest.TestRunMockTestWithFlags(
@@ -275,6 +351,49 @@ func TestLincV1SessionsRetrieveState(t *testing.T) {
 			"--api-key", "string",
 			"linc:v1:sessions", "retrieve-state",
 			"--id", "id",
+		)
+	})
+}
+
+func TestLincV1SessionsSearch(t *testing.T) {
+	t.Run("regular flags", func(t *testing.T) {
+		mocktest.TestRunMockTestWithFlags(
+			t,
+			"--api-key", "string",
+			"linc:v1:sessions", "search",
+			"--query", "x",
+			"--exclude-session-id", "string",
+			"--max-chunks-per-session", "1",
+			"--method", "hybrid",
+			"--owner-key", "ownerKey",
+			"--session-id", "string",
+			"--since", "'2019-12-27T18:11:19.117Z'",
+			"--tags", "{foo: string}",
+			"--top-k", "1",
+			"--until", "'2019-12-27T18:11:19.117Z'",
+		)
+	})
+
+	t.Run("piping data", func(t *testing.T) {
+		// Test piping YAML data over stdin
+		pipeData := []byte("" +
+			"query: x\n" +
+			"excludeSessionIds:\n" +
+			"  - string\n" +
+			"maxChunksPerSession: 1\n" +
+			"method: hybrid\n" +
+			"ownerKey: ownerKey\n" +
+			"sessionIds:\n" +
+			"  - string\n" +
+			"since: '2019-12-27T18:11:19.117Z'\n" +
+			"tags:\n" +
+			"  foo: string\n" +
+			"topK: 1\n" +
+			"until: '2019-12-27T18:11:19.117Z'\n")
+		mocktest.TestRunMockTestWithPipeAndFlags(
+			t, pipeData,
+			"--api-key", "string",
+			"linc:v1:sessions", "search",
 		)
 	})
 }

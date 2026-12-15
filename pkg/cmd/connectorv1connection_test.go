@@ -16,6 +16,7 @@ func TestConnectorsV1ConnectionsCreate(t *testing.T) {
 			"connectors:v1:connections", "create",
 			"--provider", "box",
 			"--return-url", "return_url",
+			"--expected-account-email", "dev@stainless.com",
 			"--scope-tier", "box.readwrite",
 			"--x-case-connector-subject", "x-case-connector-subject",
 		)
@@ -26,6 +27,7 @@ func TestConnectorsV1ConnectionsCreate(t *testing.T) {
 		pipeData := []byte("" +
 			"provider: box\n" +
 			"return_url: return_url\n" +
+			"expected_account_email: dev@stainless.com\n" +
 			"scope_tier: box.readwrite\n")
 		mocktest.TestRunMockTestWithPipeAndFlags(
 			t, pipeData,
