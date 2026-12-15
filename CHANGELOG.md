@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.51.0](https://github.com/CaseMark/casedev-cli/compare/v0.50.0...v0.51.0) (2026-12-15)
+
+
+### Features
+
+* **api:** api update ([64e8371](https://github.com/CaseMark/casedev-cli/commit/64e83714921896df87e484a04cddfcf1bc0f94fd))
+* **api:** api update ([cf32ce0](https://github.com/CaseMark/casedev-cli/commit/cf32ce0ad558ae9127465a8ab16ab4bbbf9e1f1b))
+* **api:** api update ([9b9bd07](https://github.com/CaseMark/casedev-cli/commit/9b9bd07d18dde76bda05b175b20560d689fe9e19))
+* **api:** api update ([6ccf5f7](https://github.com/CaseMark/casedev-cli/commit/6ccf5f79c23162a69a3161a6d9c151b2e109210c))
+* **api:** api update ([0d5a2c1](https://github.com/CaseMark/casedev-cli/commit/0d5a2c1303f3dcc0c8f0cad4ec1c6375af17910a))
+* **api:** api update ([71d84e0](https://github.com/CaseMark/casedev-cli/commit/71d84e0bf813152d4aed62816610d84d8106fbb9))
+* **api:** api update ([fb47216](https://github.com/CaseMark/casedev-cli/commit/fb47216874c9515982b2231ca2c2d062f65f9461))
+* **api:** api update ([f096392](https://github.com/CaseMark/casedev-cli/commit/f096392ddc008b5c7a14c5181f32d12ef374aed1))
+* **api:** api update ([f39726a](https://github.com/CaseMark/casedev-cli/commit/f39726a04ba0178d334911041d8bcd08fbda919d))
+* **api:** api update ([1f59c6b](https://github.com/CaseMark/casedev-cli/commit/1f59c6b08a9852b68d9216d76669e89ec6f249a0))
+
+
+### Bug Fixes
+
+* use casedev-go v0.72.0 for Linc session commands ([1f03acb](https://github.com/CaseMark/casedev-cli/commit/1f03acba937db3a0cb3f6e79bb13efa74a101397))
+
 ## [0.50.0](https://github.com/CaseMark/casedev-cli/compare/v0.49.0...v0.50.0) (2026-11-17)
 
 
