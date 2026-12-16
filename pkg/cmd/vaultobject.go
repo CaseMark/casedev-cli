@@ -244,6 +244,11 @@ var vaultObjectsCreatePresignedURL = cli.Command{
 			PathParam: "objectId",
 		},
 		&requestflag.Flag[string]{
+			Name:     "content-disposition",
+			Usage:    "Content-Disposition the S3 response carries for GET (e.g. `attachment; filename=\"report.pdf\"`), so browsers save the file instead of opening it. GET only.",
+			BodyPath: "contentDisposition",
+		},
+		&requestflag.Flag[string]{
 			Name:     "content-type",
 			Usage:    "Content type for PUT operations (optional, defaults to object's content type)",
 			BodyPath: "contentType",
