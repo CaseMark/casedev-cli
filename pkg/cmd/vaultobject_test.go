@@ -161,6 +161,7 @@ func TestVaultObjectsCreatePresignedURL(t *testing.T) {
 			"vault:objects", "create-presigned-url",
 			"--id", "id",
 			"--object-id", "objectId",
+			"--content-disposition", "contentDisposition",
 			"--content-type", "contentType",
 			"--expires-in", "60",
 			"--operation", "GET",
@@ -172,6 +173,7 @@ func TestVaultObjectsCreatePresignedURL(t *testing.T) {
 	t.Run("piping data", func(t *testing.T) {
 		// Test piping YAML data over stdin
 		pipeData := []byte("" +
+			"contentDisposition: contentDisposition\n" +
 			"contentType: contentType\n" +
 			"expiresIn: 60\n" +
 			"operation: GET\n" +
