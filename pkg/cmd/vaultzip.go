@@ -60,6 +60,11 @@ var vaultZipsCreate = requestflag.WithInnerFlags(cli.Command{
 			Usage:      `Path inside the zip, such as "Exhibits/Exhibit 1.pdf". Relative, unique ignoring case, without "." or ".." segments.`,
 			InnerField: "path",
 		},
+		&requestflag.InnerFlag[string]{
+			Name:       "entry.vault-id",
+			Usage:      "Vault holding the object, when it is another vault of your organization. Defaults to this vault. The zip is stored, signed and reported under this vault.",
+			InnerField: "vaultId",
+		},
 	},
 })
 
