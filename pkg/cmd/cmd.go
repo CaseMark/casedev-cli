@@ -551,6 +551,15 @@ func init() {
 				},
 			},
 			{
+				Name:     "vault:zips",
+				Category: "API RESOURCE",
+				Suggest:  true,
+				Commands: []*cli.Command{
+					&vaultZipsCreate,
+					&vaultZipsRetrieve,
+				},
+			},
+			{
 				Name:     "vault:folders",
 				Category: "API RESOURCE",
 				Suggest:  true,
