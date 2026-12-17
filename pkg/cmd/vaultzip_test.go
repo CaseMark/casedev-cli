@@ -16,7 +16,7 @@ func TestVaultZipsCreate(t *testing.T) {
 			"--api-key", "string",
 			"vault:zips", "create",
 			"--id", "id",
-			"--entry", "{objectId: objectId, path: path}",
+			"--entry", "{objectId: objectId, path: path, vaultId: vaultId}",
 			"--filename", "filename",
 			"--idempotency-key", "x",
 			"--client-reference", "clientReference",
@@ -35,6 +35,7 @@ func TestVaultZipsCreate(t *testing.T) {
 			"--id", "id",
 			"--entry.object-id", "objectId",
 			"--entry.path", "path",
+			"--entry.vault-id", "vaultId",
 			"--filename", "filename",
 			"--idempotency-key", "x",
 			"--client-reference", "clientReference",
@@ -47,6 +48,7 @@ func TestVaultZipsCreate(t *testing.T) {
 			"entries:\n" +
 			"  - objectId: objectId\n" +
 			"    path: path\n" +
+			"    vaultId: vaultId\n" +
 			"filename: filename\n" +
 			"clientReference: clientReference\n")
 		mocktest.TestRunMockTestWithPipeAndFlags(
