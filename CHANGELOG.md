@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.53.0](https://github.com/CaseMark/casedev-cli/compare/v0.52.0...v0.53.0) (2026-12-17)
+
+
+### Features
+
+* **api:** api update ([338ed5f](https://github.com/CaseMark/casedev-cli/commit/338ed5f1964804d9306988f3a44b88b0f388f3f0))
+
 ## [0.52.0](https://github.com/CaseMark/casedev-cli/compare/v0.51.0...v0.52.0) (2026-12-16)
 
 
