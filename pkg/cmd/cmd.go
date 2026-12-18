@@ -506,6 +506,15 @@ func init() {
 				},
 			},
 			{
+				Name:     "translate:v1:jobs",
+				Category: "API RESOURCE",
+				Suggest:  true,
+				Commands: []*cli.Command{
+					&translateV1JobsRetrieve,
+					&translateV1JobsDownload,
+				},
+			},
+			{
 				Name:     "usage:v1",
 				Category: "API RESOURCE",
 				Suggest:  true,

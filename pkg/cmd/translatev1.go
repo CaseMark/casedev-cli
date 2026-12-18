@@ -5,7 +5,6 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/CaseMark/casedev-cli/internal/apiquery"
 	"github.com/CaseMark/casedev-cli/internal/requestflag"
@@ -53,7 +52,7 @@ var translateV1ListLanguages = cli.Command{
 
 var translateV1Translate = cli.Command{
 	Name:    "translate",
-	Usage:   "Translate text between languages using Google Cloud Translation API. Supports\n100+ languages, automatic language detection, HTML preservation, and batch\ntranslation.",
+	Usage:   "Translate text between languages with Case.dev Interpres. Supports 100+\nlanguages, automatic language detection, HTML preservation, and batch\ntranslation. The request returns 202 with a job; poll GET\n/translate/v1/jobs/{id} for the result, or subscribe a webhook to\ntranslation.job.completed and translation.job.failed.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[any]{
@@ -92,12 +91,12 @@ var translateV1Translate = cli.Command{
 
 var translateV1TranslateDocument = cli.Command{
 	Name:    "translate-document",
-	Usage:   "Translate one TXT, DOCX, or searchable PDF document. DOCX and PDF translations\nuse Google and retain as much layout and formatting as possible. For\nasynchronous Interpres PDF translation, use Vault object translation (POST\n/vault/{id}/objects/{objectId}/translate).",
+	Usage:   "Translate one TXT, DOCX, or PDF document with Case.dev Interpres, keeping the\nsource format and as much layout as possible. Every PDF page is OCRed and billed\nat the OCR rate. The request returns 202 with a job; poll GET\n/translate/v1/jobs/{id} and download the translated file from GET\n/translate/v1/jobs/{id}/download, or subscribe a webhook to\ntranslation.job.completed and translation.job.failed.",
 	Suggest: true,
 	Flags: []cli.Flag{
 		&requestflag.Flag[string]{
 			Name:      "file",
-			Usage:     "TXT, DOCX, or searchable PDF document (max 20MB)",
+			Usage:     "TXT, DOCX, or PDF document (max 20MB)",
 			Required:  true,
 			BodyPath:  "file",
 			FileInput: true,
@@ -112,11 +111,6 @@ var translateV1TranslateDocument = cli.Command{
 			Name:     "source",
 			Usage:    "Optional source BCP-47 language code. Auto-detected when omitted.",
 			BodyPath: "source",
-		},
-		&requestflag.Flag[string]{
-			Name:    "output",
-			Aliases: []string{"o"},
-			Usage:   "The file where the response contents will be stored. Use the value '-' to force output to stdout.",
 		},
 	},
 	Action:          handleTranslateV1TranslateDocument,
@@ -267,13 +261,22 @@ func handleTranslateV1TranslateDocument(ctx context.Context, cmd *cli.Command) e
 
 	params := githubcomcasemarkcasedevgo.TranslateV1TranslateDocumentParams{}
 
-	response, err := client.Translate.V1.TranslateDocument(ctx, params, options...)
+	var res []byte
+	options = append(options, option.WithResponseBodyInto(&res))
+	_, err = client.Translate.V1.TranslateDocument(ctx, params, options...)
 	if err != nil {
 		return err
 	}
-	message, err := writeBinaryResponse(response, os.Stdout, cmd.String("output"))
-	if message != "" {
-		fmt.Println(message)
-	}
-	return err
+
+	obj := gjson.ParseBytes(res)
+	format := cmd.Root().String("format")
+	explicitFormat := cmd.Root().IsSet("format")
+	transform := cmd.Root().String("transform")
+	return ShowJSON(obj, ShowJSONOpts{
+		ExplicitFormat: explicitFormat,
+		Format:         format,
+		RawOutput:      cmd.Root().Bool("raw-output"),
+		Title:          "translate:v1 translate-document",
+		Transform:      transform,
+	})
 }
