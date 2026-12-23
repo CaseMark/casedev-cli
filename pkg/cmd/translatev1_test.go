@@ -81,7 +81,6 @@ func TestTranslateV1TranslateDocument(t *testing.T) {
 			"--file", mocktest.TestFile(t, "Example data"),
 			"--target", "es",
 			"--source", "en",
-			"--output", "/dev/null",
 		)
 	})
 
@@ -98,7 +97,6 @@ func TestTranslateV1TranslateDocument(t *testing.T) {
 			t, pipeData,
 			"--api-key", "string",
 			"translate:v1", "translate-document",
-			"--output", "/dev/null",
 		)
 	})
 }

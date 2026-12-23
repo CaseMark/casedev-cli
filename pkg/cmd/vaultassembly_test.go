@@ -17,7 +17,7 @@ func TestVaultAssembliesCreate(t *testing.T) {
 			"vault:assemblies", "create",
 			"--id", "id",
 			"--source", "{objectId: objectId, rendition: searchable_pdf}",
-			"--volume", "{filename: filename, pages: [{end: 1, source: 0, start: 1, bates: true}], bates: {fontSize: 6, legend: legend, marginBottom: 0, marginSide: 0, padTo: 0, position: bottom_right, prefix: prefix, shrink: true, start: 1, suffix: suffix}, contents: {depth: 1, title: title}, outline: [{page: 1, title: title, children: [{}]}], title: title}",
+			"--volume", "{filename: filename, pages: [{end: 1, source: 0, start: 1, bates: true, turn: 90}], bates: {fontSize: 6, legend: legend, marginBottom: 0, marginSide: 0, padTo: 0, position: bottom_right, prefix: prefix, shrink: true, start: 1, suffix: suffix}, contents: {depth: 1, title: title}, outline: [{page: 1, title: title, children: [{}]}], title: title}",
 			"--idempotency-key", "x",
 			"--bates", "{fontSize: 6, legend: legend, marginBottom: 0, marginSide: 0, padTo: 0, position: bottom_right, prefix: prefix, shrink: true, start: 1, suffix: suffix}",
 			"--client-reference", "clientReference",
@@ -40,7 +40,7 @@ func TestVaultAssembliesCreate(t *testing.T) {
 			"--id", "id",
 			"--source", "{objectId: objectId, rendition: searchable_pdf}",
 			"--volume.filename", "filename",
-			"--volume.pages", "[{end: 1, source: 0, start: 1, bates: true}]",
+			"--volume.pages", "[{end: 1, source: 0, start: 1, bates: true, turn: 90}]",
 			"--volume.bates", "{fontSize: 6, legend: legend, marginBottom: 0, marginSide: 0, padTo: 0, position: bottom_right, prefix: prefix, shrink: true, start: 1, suffix: suffix}",
 			"--volume.contents", "{depth: 1, title: title}",
 			"--volume.outline", "[{page: 1, title: title, children: [{}]}]",
@@ -81,6 +81,7 @@ func TestVaultAssembliesCreate(t *testing.T) {
 			"        source: 0\n" +
 			"        start: 1\n" +
 			"        bates: true\n" +
+			"        turn: 90\n" +
 			"    bates:\n" +
 			"      fontSize: 6\n" +
 			"      legend: legend\n" +

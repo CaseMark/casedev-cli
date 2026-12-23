@@ -143,6 +143,7 @@ var connectorsV1ConnectionsBrowse = cli.Command{
 		},
 		&requestflag.Flag[string]{
 			Name:      "cursor",
+			Usage:     "The cursor from the previous page of this listing, passed back exactly as received. Cursors expire after an hour; an expired or mismatched cursor returns 400 invalid_cursor.",
 			QueryPath: "cursor",
 		},
 		&requestflag.Flag[int64]{
@@ -328,6 +329,7 @@ var connectorsV1ConnectionsSearch = cli.Command{
 		},
 		&requestflag.Flag[string]{
 			Name:      "cursor",
+			Usage:     "The cursor from the previous page of this search, passed back exactly as received. Cursors expire after an hour; an expired or mismatched cursor returns 400 invalid_cursor.",
 			QueryPath: "cursor",
 		},
 		&requestflag.Flag[string]{
